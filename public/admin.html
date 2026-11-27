@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Curator Admin — OLIEOLAY 3D Dual-Wing Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111110; --panel: #191917; --card: #22221f;
+      --ink: #f4f3ee; --muted: #9a9890; --line: rgba(255,255,255,0.1);
+      --accent: #f4f3ee; --gold: #c9a26a; --ok: #42d392; --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Inter", system-ui, sans-serif; font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    #loginView { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .login-box {
+      width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 32px;
+    }
+    .login-box h1 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.14em; }
+    .login-box p { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+
+    #appView { display: none; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 24px; background: rgba(17,17,16,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    header strong { letter-spacing: 0.16em; font-size: 13px; }
+    .hdr-actions { display: flex; gap: 10px; align-items: center; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 24px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+      padding: 10px 18px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 500;
+    }
+    .tab.on { background: var(--accent); color: #111; border-color: var(--accent); }
+    .tab.story-t.on { background: var(--gold); color: #14120f; border-color: var(--gold); }
+
+    .grid-2 { display: grid; grid-template-columns: 420px 1fr; gap: 22px; align-items: start; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .box h2 { margin: 0 0 4px; font-size: 16px; }
+    .box .sub { color: var(--muted); font-size: 12px; margin: 0 0 14px; line-height: 1.5; }
+    .wing-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+      background: rgba(255,255,255,0.08); color: #ddd;
+    }
+    .wing-tag.story { background: rgba(201,162,106,0.18); color: var(--gold); border: 1px solid rgba(201,162,106,0.38); }
+
+    label { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 11px 0 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--ink);
+      border-radius: 10px; padding: 10px 12px; font: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: rgba(255,255,255,0.45); }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .dropzone {
+      border: 1.5px dashed rgba(255,255,255,0.22); border-radius: 12px; padding: 20px 14px;
+      text-align: center; cursor: pointer; background: rgba(255,255,255,0.02); transition: .2s;
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--ink); background: rgba(255,255,255,0.06); }
+    .dropzone input { display: none; }
+    #previewImg { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 12px; display: none; object-fit: contain; background: #000; }
+    .meta-pill {
+      display: inline-block; margin-top: 8px; font-size: 11px; color: var(--ok);
+      background: rgba(66,211,146,0.12); border: 1px solid rgba(66,211,146,0.3);
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    .btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 500; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: #2c2c28; }
+    .btn-primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+    .fx-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .fx-btn { border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 11px; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+    .fx-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-gold { background: var(--gold); color: #14120f; border-color: var(--gold); font-weight: 600; }
+    .btn-danger { color: var(--danger); border-color: rgba(255,107,107,0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+    .p-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .p-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #0d0d0c; display: block; }
+    .p-body { padding: 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .p-body b { font-size: 13.5px; }
+    .p-body small { color: var(--muted); font-size: 11.5px; }
+    .p-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+
+    .series-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 10px; margin-bottom: 8px;
+    }
+    .story-block {
+      border: 1px solid rgba(201,162,106,0.28); background: rgba(201,162,106,0.04);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .story-block-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px;
+    }
+    #toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 90;
+      background: #fff; color: #111; padding: 12px 18px; border-radius: 10px;
+      font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      transform: translateY(20px); opacity: 0; pointer-events: none; transition: .25s;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <section id="loginView">
+    <form class="login-box" id="loginForm">
+      <h1>OLIEOLAY CURATOR</h1>
+      <p>Kelola Sisi Kiri (Single Photos) &amp; Sisi Kanan (Photo Stories) untuk olieolay.co.uk.</p>
+      <label for="pwdInput">Admin Password</label>
+      <input id="pwdInput" type="password" placeholder="Masukkan password admin..." required />
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:16px;">Masuk Dashboard</button>
+      <p id="loginErr" style="color:var(--danger);margin-top:12px;font-size:12.5px;"></p>
+    </form>
+  </section>
+
+  <div id="appView">
+    <header>
+      <strong>OLIEOLAY / DUAL-WING CURATOR</strong>
+      <div class="hdr-actions">
+        <a href="/" target="_blank" class="btn btn-sm">Lihat Galeri 3D ↗</a>
+        <button id="logoutBtn" class="btn btn-sm">Keluar</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab on" data-pane="singlePane">← Sisi Kiri: Single Photos</button>
+        <button class="tab story-t" data-pane="storyPane">Sisi Kanan: Photo Stories →</button>
+        <button class="tab" data-pane="bulkPane">Bulk Import Cepat</button>
+        <button class="tab" data-pane="seriesPane">Kelola Kategori &amp; Story</button>
+        <button class="tab" data-pane="audioPane">Backsound Galeri</button>
+        <button class="tab" data-pane="profilePane">Profil &amp; Landing</button>
+        <button class="tab" data-pane="filmPane">Film &amp; Video</button>
+      </div>
+
+      <!-- TAB 1: LEFT WING (SINGLE PHOTOS) & EDIT ANY PHOTO -->
+      <div id="singlePane" class="pane">
+        <div class="grid-2">
+          <form class="box" id="photoForm">
+            <span class="wing-tag" id="formWingBadge">← Sisi Kiri: Single Photo</span>
+            <h2 id="formHeading">Unggah Single Photo</h2>
+            <p class="sub">Otomatis kompres ke WebP (maks 1800px) &amp; baca EXIF langsung di browser.</p>
+
+            <input type="hidden" id="editId" value="" />
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+              <div><strong>Klik atau seret foto ke sini</strong></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">JPG / PNG / WebP</div>
+              <img id="previewImg" alt="Preview" />
+              <div id="compressInfo"></div>
+            </div>
+
+            <label>Masuk ke Kategori / Story</label>
+            <select id="fSeries" required></select>
+
+            <label>Judul Karya / Frame</label>
+            <input id="fTitle" required placeholder="Contoh: Lipa Sabbe & Senja" />
+
+            <div class="row-2">
+              <div><label>Lokasi</label><input id="fLocation" placeholder="Makassar, Sulsel" /></div>
+              <div><label>Tahun</label><input id="fYear" value="2026" /></div>
+            </div>
+
+            <label>Cerita / Caption Frame</label>
+            <textarea id="fStory" placeholder="Kisah singkat di balik bingkai ini..."></textarea>
+
+            <div class="row-2">
+              <div><label>Kamera (Auto EXIF)</label><input id="fCamera" placeholder="Xiaomi 14T Pro" /></div>
+              <div><label>Lensa / Focal</label><input id="fLens" placeholder="23mm" /></div>
+            </div>
+            <div class="row-3">
+              <div><label>Aperture</label><input id="fAperture" placeholder="f/1.6" /></div>
+              <div><label>Shutter</label><input id="fShutter" placeholder="1/500s" /></div>
+              <div><label>ISO</label><input id="fIso" placeholder="100" /></div>
+            </div>
+
+            <div class="row-2">
+              <div><label>Urutan Tampil</label><input id="fOrder" type="number" value="1" /></div>
+              <div>
+                <label>Status</label>
+                <select id="fPublished">
+                  <option value="1">Published (Tampil)</option>
+                  <option value="0">Draft (Sembunyi)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:16px;">
+              <button type="submit" id="savePhotoBtn" class="btn btn-primary" style="flex:1;">Simpan &amp; Upload ke Cloudflare</button>
+              <button type="button" id="cancelEditBtn" class="btn" style="display:none;">Batal</button>
+            </div>
+          </form>
+
+          <div class="box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <div>
+                <h2 style="margin:0;">Single Photos — Sisi Kiri (<span id="singleCount">0</span>)</h2>
+                <p class="sub" style="margin:2px 0 0;">Tampil sebagai bingkai tunggal bergaya museum putih di sayap kiri.</p>
+              </div>
+              <select id="filterSingleSeries" style="width:auto;min-width:170px;"></select>
+            </div>
+            <div class="photo-grid" id="singleGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RIGHT WING (PHOTO STORIES / SERIES) -->
+      <div id="storyPane" class="pane" style="display:none;">
+        <div class="grid-2">
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <form class="box" id="newStoryForm">
+              <span class="wing-tag story">Sisi Kanan: Photo Story →</span>
+              <h2>Buat Photo Story / Esai Baru</h2>
+              <p class="sub">Setiap Story tampil sebagai papan kolase multi-frame gelap di sayap kanan + Story Reader interaktif.</p>
+              <div class="row-2">
+                <div><label>Kode Story</label><input id="stCode" value="S3" required /></div>
+                <div><label>Urutan</label><input id="stOrder" type="number" value="3" /></div>
+              </div>
+              <label>Judul Photo Story</label>
+              <input id="stTitle" required placeholder="Contoh: MAPPALETTE BOLA" />
+              <label>Sub-judul Singkat</label>
+              <input id="stSubtitle" placeholder="Contoh: Gotong Royong Memindahkan Rumah" />
+              <div class="row-2">
+                <div><label>Lokasi</label><input id="stLocation" placeholder="Maroneng, Pinrang" /></div>
+                <div><label>Tahun</label><input id="stYear" value="2026" /></div>
+              </div>
+              <label>Narasi Utama (Esai Story)</label>
+              <textarea id="stDesc" placeholder="Tuliskan cerita utuh yang mengikat seluruh rangkaian foto dalam seri ini..."></textarea>
+              <button type="submit" class="btn btn-gold" style="width:100%;margin-top:14px;">Buat Photo Story Baru</button>
+            </form>
+
+            <div class="box">
+              <h2>Tambah Frame ke Photo Story</h2>
+              <p class="sub">Pilih Story di bawah, lalu pilih 2–6 foto berurutan sekaligus. 4 foto pertama otomatis membentuk kolase di dinding 3D.</p>
+              <label>Target Photo Story</label>
+              <select id="storyUploadTarget"></select>
+              <div class="dropzone" id="storyDrop" style="margin-top:12px;">
+                <input type="file" id="storyFilesInput" accept="image/jpeg,image/png,image/webp" multiple />
+                <div><strong>Pilih Rangkaian Foto Story (Multiple)</strong></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">Auto-WebP + Auto-EXIF • Caption per frame bisa diedit setelah masuk</div>
+              </div>
+              <div id="storyUploadLog" style="margin-top:10px;font-size:12px;line-height:1.6;color:var(--muted);"></div>
+            </div>
+          </div>
+
+          <div class="box">
+            <h2>Daftar Photo Stories — Sisi Kanan (<span id="storyCount">0</span>)</h2>
+            <p class="sub">Klik Edit pada frame mana pun untuk mengatur caption khusus tiap bingkai &amp; urutan ceritanya.</p>
+            <div id="storiesListWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BULK IMPORT SINGLE -->
+      <div id="bulkPane" class="pane" style="display:none;">
+        <div class="box" style="max-width:720px;">
+          <h2>Bulk Import Banyak Foto Sekaligus</h2>
+          <p class="sub">Cocok untuk memasukkan cepat 10–24 foto pilihan dari galeri HP/arsip Instagram ke kategori Single (Kiri) atau Photo Story (Kanan).</p>
+          <label>Target Kategori / Story</label>
+          <select id="bulkSeries"></select>
+          <label>Lokasi Default</label>
+          <input id="bulkLocation" value="Indonesia" />
+          <div class="dropzone" id="bulkDrop" style="margin-top:14px;">
+            <input type="file" id="bulkInput" accept="image/jpeg,image/png,image/webp" multiple />
+            <div><strong>Pilih Banyak Foto Sekaligus</strong></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Otomatis kompres WebP + ekstrak EXIF</div>
+          </div>
+          <div id="bulkLog" style="margin-top:14px;font-size:12.5px;line-height:1.6;color:var(--muted);"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SERIES / CATEGORY MANAGER -->
+      <div id="seriesPane" class="pane" style="display:none;">
+        <div class="grid-2">
+          <form class="box" id="singleCatForm">
+            <span class="wing-tag">← Sisi Kiri</span>
+            <h2>Tambah Kategori Single Photo</h2>
+            <p class="sub">Muncul sebagai poster pemisah koleksi di sayap kiri.</p>
+            <div class="row-2">
+              <div><label>Kode</label><input id="scCode" value="03" required /></div>
+              <div><label>Urutan</label><input id="scOrder" type="number" value="3" /></div>
+            </div>
+            <label>Judul Kategori</label>
+            <input id="scTitle" required placeholder="Contoh: STREET & MOBILE" />
+            <label>Sub-judul</label>
+            <input id="scSubtitle" placeholder="Contoh: Catatan Jalanan Nusantara" />
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;">Tambah Kategori Single</button>
+          </form>
+          <div class="box">
+            <h2>Semua Kategori &amp; Story</h2>
+            <p class="sub">Mengatur sayap kiri (Single) dan sayap kanan (Story).</p>
+            <div id="allSeriesList"></div>
+          </div>
+        </div>
+      </div>
+      <!-- TAB 5: BACKSOUND GALERI -->
+      <div id="audioPane" class="pane" style="display:none;">
+        <div class="grid-2">
+          <form class="box" id="audioForm">
+            <span class="wing-tag">&#9836; Audio Latar</span>
+            <h2>Upload Backsound Baru</h2>
+            <p class="sub">Instrumental bebas royalti — MP3/OGG/M4A/WebM, maks 12 MB. Hanya satu trek yang aktif pada satu waktu.</p>
+            <label>File Audio</label>
+            <input type="file" id="audioFile" accept=".mp3,.ogg,.m4a,.webm,audio/*" required />
+            <label>Judul Trek</label>
+            <input id="audioTitle" required placeholder="Contoh: Nuage" />
+            <label>Artis / Kreator</label>
+            <input id="audioArtist" placeholder="Contoh: Thomas Saliba" />
+            <label>Catatan Lisensi</label>
+            <input id="audioLicense" placeholder="Contoh: CC BY 3.0 — Jamendo" />
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;">Upload Backsound</button>
+          </form>
+          <div class="box">
+            <h2>Trek Tersimpan (<span id="audioCount">0</span>)</h2>
+            <p class="sub">Trek berlabel AKTIF menjadi backsound galeri publik (pengunjung menyalakannya lewat tombol SOUND).</p>
+            <div id="audioList"></div>
+            <button type="button" id="audioDeactivateBtn" class="btn" style="margin-top:12px;">Nonaktifkan Semua Backsound</button>
+            <audio id="audioPreview" controls style="width:100%;margin-top:14px;display:none;"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div id="profilePane" class="pane" style="display:none;">
+        <div class="grid-2">
+          <div class="box">
+            <span class="wing-tag">&#9672; Foto Profil</span>
+            <h2>Foto Profil Landing</h2>
+            <p class="sub">Tampil di landing cover pra-galeri (rasio 3:4). JPG/PNG/WebP. Foto di atas 5 MB otomatis dikompres. Seret foto untuk menggeser, scroll untuk zoom.</p>
+            <div id="profilePreviewWrap" style="width:min(220px,60%);aspect-ratio:3/4;margin:0 auto 14px;background:#fff;border:1px solid var(--line);border-radius:3px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,0.10);">
+              <div id="profileStageInner" style="width:100%;height:100%;overflow:hidden;position:relative;cursor:grab;touch-action:none;">
+                <img id="profilePreviewImg" alt="Preview foto profil" draggable="false" style="width:100%;height:100%;object-fit:cover;display:none;will-change:transform;" />
+                <div id="profileMonogram" style="width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:8px;background:linear-gradient(160deg,#fbfaf7,#efede8);text-align:center;">
+                  <span style="font-family:Georgia,serif;font-size:56px;">OL</span>
+                  <small style="font-size:9px;letter-spacing:.3em;color:var(--muted);">PORTRAIT ARCHIVE</small>
+                </div>
+              </div>
+            </div>
+            <label>File Foto Profil</label>
+            <input type="file" id="profileFileInput" accept="image/jpeg,image/png,image/webp" />
+            <label>Efek Foto (Instan, Diolah di Browser)</label>
+            <div class="fx-row" id="fxRow">
+              <button type="button" class="fx-btn on" data-effect="original">Original</button>
+              <button type="button" class="fx-btn" data-effect="mosaic">Mosaik</button>
+              <button type="button" class="fx-btn" data-effect="halftone">Halftone</button>
+              <button type="button" class="fx-btn" data-effect="duotone">Duotone</button>
+              <button type="button" class="fx-btn" data-effect="grain">Grain</button>
+              <button type="button" class="fx-btn" data-effect="glitch">Glitch</button>
+              <button type="button" class="fx-btn" data-effect="sketch">Sketsa</button>
+              <button type="button" class="fx-btn" data-effect="wpap">WPAP</button>
+              <button type="button" class="fx-btn" data-effect="cartoon">Kartun</button>
+              <button type="button" class="fx-btn" data-effect="popart">Pop Art</button>
+              <button type="button" class="fx-btn" data-effect="sepia">Sepia</button>
+              <button type="button" class="fx-btn" data-effect="bw">B&amp;W</button>
+              <button type="button" class="fx-btn" data-effect="thermal">Thermal</button>
+              <button type="button" class="fx-btn" data-effect="silhouette">Siluet</button>
+              <button type="button" class="fx-btn" data-effect="neon">Neon</button>
+            </div>
+            <label>Zoom (Perbesar / Perkecil)</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" id="zoomOutBtn" class="btn" style="padding:6px 12px;">−</button>
+              <input type="range" id="profileZoom" min="1" max="3" step="0.01" value="1" style="flex:1;" />
+              <button type="button" id="zoomInBtn" class="btn" style="padding:6px 12px;">+</button>
+              <span id="zoomLabel" style="min-width:44px;text-align:right;font-size:12px;">100%</span>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" id="frameResetBtn" class="btn" style="width:100%;">Reset Framing</button>
+            </div>
+            <label>Fokus Framing (Object-Position)</label>
+            <select id="profilePosition">
+              <option value="top">Atas (Wajah)</option>
+              <option value="center" selected>Tengah</option>
+              <option value="bottom">Bawah</option>
+            </select>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+              <button type="button" id="profileUploadBtn" class="btn btn-primary" style="flex:1;">Unggah / Ganti Foto Profil</button>
+              <button type="button" id="profileDeletePhotoBtn" class="btn">Hapus Foto Profil</button>
+            </div>
+            <label>Gaya AI (Workers AI — Hasil Disimpan Terpisah)</label>
+            <div class="fx-row" id="aiRow">
+              <button type="button" class="fx-btn on" data-ai-style="caricature">Karikatur</button>
+              <button type="button" class="fx-btn" data-ai-style="wpap">WPAP</button>
+              <button type="button" class="fx-btn" data-ai-style="anime">Anime</button>
+              <button type="button" class="fx-btn" data-ai-style="watercolor">Lukisan Cat Air</button>
+              <button type="button" class="fx-btn" data-ai-style="popart">Pop Art</button>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:10px;">
+              <button type="button" id="aiGenerateBtn" class="btn btn-primary" style="flex:1;">Buat dengan AI</button>
+              <button type="button" id="aiClearBtn" class="btn" style="flex:1;">Kembali ke Foto Asli</button>
+            </div>
+            <p class="sub" id="aiStatus">Sisa jatah AI hari ini: 10 generasi. Hasil AI disimpan terpisah — foto asli tidak diubah.</p>
+            </div>
+            <p class="sub" id="profilePhotoStatus" style="margin-top:10px;"></p>
+          </div>
+          <form class="box" id="profileForm">
+            <span class="wing-tag">&#9998; Teks Profil</span>
+            <h2>Teks Profil Landing</h2>
+            <p class="sub">Teks ini tampil di landing cover dan tersinkron ke modal ABOUT di galeri.</p>
+            <label>Display Name</label>
+            <input id="pfDisplayName" maxlength="60" placeholder="OLIEOLAY" />
+            <label>Subtitle</label>
+            <input id="pfSubtitle" maxlength="120" placeholder="CULTURAL &amp; EDITORIAL PHOTOGRAPHY" />
+            <label>Bio Singkat</label>
+            <textarea id="pfBio" rows="4" maxlength="1000" placeholder="Fotografi dokumenter, budaya Nusantara, dan editorial visual..."></textarea>
+            <label>Location Tag</label>
+            <input id="pfLocation" maxlength="60" placeholder="INDONESIA" />
+            <label>Label Tombol CTA</label>
+            <input id="pfCta" maxlength="40" placeholder="ENTER GALLERY" />
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;">Simpan Perubahan Profil</button>
+          </form>
+        </div>
+      </div>
+      <div id="filmPane" class="pane" style="display:none;">
+        <div class="grid-2">
+          <form class="box" id="filmForm">
+            <span class="wing-tag">&#9654; Film &amp; Video</span>
+            <h2>Tambah Film</h2>
+            <p class="sub">Film tampil di Ruang Belakang rotunda. Pilih sumber: tempel link YouTube, atau unggah file video langsung (MP4/WebM, maks 1 GB).</p>
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+              <button type="button" class="btn btn-primary" id="filmSrcYtBtn">YouTube</button>
+              <button type="button" class="btn" id="filmSrcUpBtn">Upload File</button>
+            </div>
+            <label>Judul Film</label>
+            <input id="filmTitle" maxlength="120" placeholder="Roda Tiga, Jalan Panjang &amp; Asa Tak Padam" required />
+            <label>Subtitle</label>
+            <input id="filmSubtitle" maxlength="120" placeholder="Xiaomi 14T • Kelas Malam Makassar" />
+            <label>Deskripsi Singkat</label>
+            <textarea id="filmDesc" rows="3" maxlength="1000" placeholder="Esai film dokumenter tentang..."></textarea>
+            <div id="filmYtWrap">
+              <label>Link / ID YouTube</label>
+              <input id="filmYoutube" placeholder="https://youtu.be/51ynHr2fnNU" />
+            </div>
+            <div id="filmUpWrap" style="display:none;">
+              <label>File Video (MP4 / WebM / MOV, maks 1 GB)</label>
+              <input type="file" id="filmFileInput" accept="video/mp4,video/webm,.mp4,.webm,.mov" />
+              <p class="sub" id="filmUpStatus" style="margin-top:8px;"></p>
+              <progress id="filmUpProgress" value="0" max="100" style="width:100%;display:none;"></progress>
+              <img id="filmPosterPreview" alt="Poster film (tangkapan frame otomatis)" style="display:none;width:100%;max-width:320px;aspect-ratio:16/9;object-fit:cover;margin-top:8px;border:1px solid var(--line);" />
+              <input type="hidden" id="filmR2Key" value="" />
+              <input type="hidden" id="filmPosterKey" value="" />
+            </div>
+            <label>Durasi (mis. 4:30)</label>
+            <input id="filmDuration" maxlength="20" placeholder="4:30" />
+            <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="filmPublished" checked style="width:auto;" /> Tampilkan di galeri</label>
+            <input type="hidden" id="filmEditId" value="" />
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;" id="filmSaveBtn">Tambah Film</button>
+            <button type="button" class="btn" id="filmCancelBtn" style="width:100%;margin-top:8px;display:none;">Batal Edit</button>
+          </form>
+          <div class="box">
+            <span class="wing-tag">&#9783; Daftar Film</span>
+            <h2>Film di Galeri</h2>
+            <p class="sub">Klik Edit untuk mengubah, Hapus untuk mengeluarkan dari galeri (video tetap ada di YouTube).</p>
+            <div id="filmList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // Sesi admin kini memakai cookie HttpOnly dari server (tidak ada token di localStorage).
+    localStorage.removeItem("olieolay_admin_token"); // bersihkan sisa token versi lama
+    function escapeHtml(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    // Delegasi klik untuk tombol dinamis (tanpa inline onclick — anti Stored XSS)
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.act === "edit-photo") window.startEdit && window.startEdit(id);
+      else if (btn.dataset.act === "del-photo") window.deletePhoto && window.deletePhoto(id);
+      else if (btn.dataset.act === "del-series") window.deleteSeries && window.deleteSeries(id, btn.dataset.title || "");
+      else if (btn.dataset.act === "audio-preview") window.previewAudio && window.previewAudio(id, btn.dataset.url || "");
+      else if (btn.dataset.act === "audio-activate") window.activateAudio && window.activateAudio(id);
+      else if (btn.dataset.act === "audio-delete") window.deleteAudio && window.deleteAudio(id);
+    });
+    let state = { series: [], photos: [] };
+    let preparedBlob = null;
+    let preparedDims = { width: 1600, height: 1200 };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = new Headers(opts.headers || {});
+      const res = await fetch(path, { ...opts, headers, credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        showLogin();
+        throw new Error(data.error || "Unauthorized");
+      }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // Minimal Pure-JS EXIF Reader
+    async function readBasicExif(file) {
+      const out = { camera: "", lens: "", aperture: "", shutter: "", iso: "", year: "" };
+      if (!file.type.includes("jpeg") && !file.name.toLowerCase().endsWith(".jpg")) return out;
+      try {
+        const buf = await file.slice(0, 131072).arrayBuffer();
+        const view = new DataView(buf);
+        if (view.getUint16(0, false) !== 0xFFD8) return out;
+        let offset = 2;
+        while (offset < view.byteLength - 4) {
+          const marker = view.getUint16(offset, false); offset += 2;
+          if (marker === 0xFFE1) {
+            if (view.getUint32(offset + 2, false) !== 0x45786966) break;
+            const tiff = offset + 8;
+            const little = view.getUint16(tiff, false) === 0x4949;
+            const u16 = (o) => view.getUint16(o, little);
+            const u32 = (o) => view.getUint32(o, little);
+            const readAscii = (valOff, count) => {
+              let s = "";
+              for (let i = 0; i < count - 1 && valOff + i < view.byteLength; i++) {
+                const ch = view.getUint8(valOff + i); if (ch === 0) break; s += String.fromCharCode(ch);
+              }
+              return s.trim();
+            };
+            const readRat = (valOff) => { const n = u32(valOff), d = u32(valOff + 4); return d ? n / d : 0; };
+            const parseIFD = (start) => {
+              if (start + 2 > view.byteLength) return {};
+              const entries = u16(start), tags = {};
+              for (let i = 0; i < entries; i++) {
+                const e = start + 2 + i * 12; if (e + 12 > view.byteLength) break;
+                const tag = u16(e), type = u16(e + 2), count = u32(e + 4);
+                const valOff = (count * (type === 5 ? 8 : type === 4 ? 4 : type === 3 ? 2 : 1) > 4) ? tiff + u32(e + 8) : e + 8;
+                tags[tag] = { type, count, valOff };
+              }
+              return tags;
+            };
+            const ifd0 = parseIFD(tiff + u32(tiff + 4));
+            const make = ifd0[0x010F] ? readAscii(ifd0[0x010F].valOff, ifd0[0x010F].count) : "";
+            const model = ifd0[0x0110] ? readAscii(ifd0[0x0110].valOff, ifd0[0x0110].count) : "";
+            out.camera = model ? (model.toLowerCase().includes(make.toLowerCase()) ? model : `${make} ${model}`).trim() : make;
+            if (ifd0[0x8769]) {
+              const ex = parseIFD(tiff + u32(ifd0[0x8769].valOff));
+              if (ex[0x829A]) { const v = readRat(ex[0x829A].valOff); if (v > 0) out.shutter = v < 1 ? `1/${Math.round(1 / v)}s` : `${v.toFixed(1)}s`; }
+              if (ex[0x829D]) { const v = readRat(ex[0x829D].valOff); if (v > 0) out.aperture = `f/${Number(v.toFixed(1))}`; }
+              if (ex[0x8827]) out.iso = String(u16(ex[0x8827].valOff));
+              if (ex[0x920A]) { const v = readRat(ex[0x920A].valOff); if (v > 0) out.lens = `${Math.round(v)}mm`; }
+              if (ex[0x9003]) { const dt = readAscii(ex[0x9003].valOff, ex[0x9003].count); if (dt.length >= 4) out.year = dt.slice(0, 4); }
+            }
+            break;
+          } else if ((marker & 0xFF00) !== 0xFF00) break;
+          else offset += view.getUint16(offset, false);
+        }
+      } catch (_) {}
+      return out;
+    }
+
+    async function compressToWebP(file, maxEdge = 1800, quality = 0.86) {
+      const bitmap = await createImageBitmap(file);
+      let { width, height } = bitmap;
+      if (width > maxEdge || height > maxEdge) {
+        if (width >= height) { height = Math.round((height / width) * maxEdge); width = maxEdge; }
+        else { width = Math.round((width / height) * maxEdge); height = maxEdge; }
+      }
+      const c = document.createElement("canvas");
+      c.width = width; c.height = height;
+      c.getContext("2d").drawImage(bitmap, 0, 0, width, height);
+      bitmap.close();
+      const blob = await new Promise((resolve) => c.toBlob(resolve, "image/webp", quality));
+      return { blob, width, height };
+    }
+
+    function showLogin() {
+      document.getElementById("loginView").style.display = "grid";
+      document.getElementById("appView").style.display = "none";
+    }
+    async function showApp() {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "block";
+      await loadData();
+      await loadAudio();
+      await loadProfile();
+      await loadFilms();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "";
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+          body: JSON.stringify({ password: document.getElementById("pwdInput").value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Login gagal");
+        await showApp();
+      } catch (err) { document.getElementById("loginErr").textContent = err.message; }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try { await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" }); } catch (_) {}
+      showLogin();
+    });
+
+    // ---------- Backsound Galeri ----------
+    async function loadAudio() {
+      try {
+        const data = await api("/api/admin/audio");
+        renderAudioList(data.tracks || []);
+      } catch (err) { console.error("loadAudio:", err.message); }
+    }
+
+    // ---------- Film & Video (YouTube / Upload Mandiri) ----------
+    let filmsState = [];
+    let filmSource = "youtube";
+    let pendingFilmFile = null;
+    let pendingPosterBlob = null;
+    function setFilmSource(src) {
+      filmSource = src;
+      document.getElementById("filmSrcYtBtn").className = src === "youtube" ? "btn btn-primary" : "btn";
+      document.getElementById("filmSrcUpBtn").className = src === "upload" ? "btn btn-primary" : "btn";
+      document.getElementById("filmYtWrap").style.display = src === "youtube" ? "block" : "none";
+      document.getElementById("filmUpWrap").style.display = src === "upload" ? "block" : "none";
+    }
+    document.getElementById("filmSrcYtBtn").addEventListener("click", () => setFilmSource("youtube"));
+    document.getElementById("filmSrcUpBtn").addEventListener("click", () => setFilmSource("upload"));
+    document.getElementById("filmFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      pendingFilmFile = file || null;
+      pendingPosterBlob = null;
+      const status = document.getElementById("filmUpStatus");
+      const preview = document.getElementById("filmPosterPreview");
+      preview.style.display = "none";
+      if (!file) { status.textContent = ""; return; }
+      const okType = ["video/mp4", "video/webm", "video/quicktime"].includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
+      if (!okType) { status.textContent = "Format video harus MP4 atau WebM."; pendingFilmFile = null; return; }
+      if (file.size > 1024 * 1024 * 1024) { status.textContent = "Video maksimal 1 GB."; pendingFilmFile = null; return; }
+      const mb = (file.size / 1048576).toFixed(1);
+      status.textContent = `Siap diunggah: ${file.name} (${mb} MB). Menangkap poster & durasi...`;
+      try {
+        const url = URL.createObjectURL(file);
+        const v = document.createElement("video");
+        v.preload = "metadata";
+        v.muted = true;
+        v.src = url;
+        await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = rej; });
+        if (Number.isFinite(v.duration) && v.duration > 0) {
+          const m = Math.floor(v.duration / 60);
+          const s = Math.floor(v.duration % 60);
+          document.getElementById("filmDuration").value = `${m}:${String(s).padStart(2, "0")}`;
+        }
+        const seekTo = Math.min(1, (v.duration || 2) * 0.1);
+        await new Promise((res) => {
+          v.onseeked = res;
+          v.onerror = res;
+          try { v.currentTime = seekTo; } catch (_) { res(); }
+          setTimeout(res, 3000);
+        });
+        const cw = 640, ch = Math.max(240, Math.round(640 * (v.videoHeight || 360) / (v.videoWidth || 640)));
+        const c = document.createElement("canvas");
+        c.width = cw; c.height = ch;
+        c.getContext("2d").drawImage(v, 0, 0, cw, ch);
+        const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.8));
+        URL.revokeObjectURL(url);
+        if (blob) {
+          pendingPosterBlob = blob;
+          preview.src = URL.createObjectURL(blob);
+          preview.style.display = "block";
+          status.textContent = `Siap diunggah: ${file.name} (${mb} MB). Poster & durasi terisi otomatis.`;
+        } else {
+          status.textContent = `Siap diunggah: ${file.name} (${mb} MB). Poster gagal ditangkap — film tetap bisa diunggah tanpa poster.`;
+        }
+      } catch (_) {
+        status.textContent = `Siap diunggah: ${file.name} (${mb} MB).`;
+      }
+    });
+    // Upload video bertahap (multipart R2, 8 MB/bagian) + poster
+    async function uploadFilmFile(file, onProgress) {
+      const init = await api("/api/admin/films/upload-init", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, size: file.size, mime: file.type || "video/mp4" }),
+      });
+      const { uploadId, partSize } = init;
+      const totalParts = Math.ceil(file.size / partSize);
+      const parts = [];
+      try {
+        for (let i = 0; i < totalParts; i++) {
+          const start = i * partSize;
+          const chunk = file.slice(start, Math.min(file.size, start + partSize));
+          let lastErr = null;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const r = await fetch(`/api/admin/films/upload/${encodeURIComponent(uploadId)}/part/${i + 1}`, {
+                method: "POST", credentials: "same-origin", body: chunk,
+              });
+              const d = await r.json().catch(() => ({}));
+              if (!r.ok) throw new Error(d.error || "Gagal mengunggah bagian video.");
+              parts.push({ partNumber: i + 1, etag: d.etag });
+              lastErr = null;
+              break;
+            } catch (err) { lastErr = err; }
+          }
+          if (lastErr) throw lastErr;
+          onProgress(Math.round(((i + 1) / totalParts) * 100), `Mengunggah bagian ${i + 1}/${totalParts}...`);
+        }
+        const done = await api(`/api/admin/films/upload/${encodeURIComponent(uploadId)}/complete`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ parts }),
+        });
+        return done.key;
+      } catch (err) {
+        try { await api(`/api/admin/films/upload/${encodeURIComponent(uploadId)}`, { method: "DELETE" }); } catch (_) {}
+        throw err;
+      }
+    }
+    async function uploadFilmPoster(blob) {
+      const fd = new FormData();
+      fd.append("file", blob, "poster.jpg");
+      const r = await fetch("/api/admin/films/upload-poster", { method: "POST", credentials: "same-origin", body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Gagal mengunggah poster.");
+      return d.poster_key;
+    }
+    async function loadFilms() {
+      try {
+        const data = await api("/api/admin/films");
+        filmsState = data.films || [];
+        renderFilmList();
+      } catch (err) { console.error("loadFilms:", err.message); }
+    }
+    function renderFilmList() {
+      const el = document.getElementById("filmList");
+      if (!filmsState.length) {
+        el.innerHTML = "<p class=\"sub\">Belum ada film. Tambahkan lewat form di samping.</p>";
+        return;
+      }
+      el.innerHTML = filmsState.map((f) => `
+        <div class="row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);">
+          ${f.thumb_url ? `<img src="${escapeHtml(f.thumb_url)}" alt="" style="width:96px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);" />` : `<div style="width:96px;aspect-ratio:16/9;background:#2b2926;color:#f7f4ec;display:grid;place-items:center;font-size:20px;">▶</div>`}
+          <div style="flex:1;min-width:0;">
+            <strong>${escapeHtml(f.title)}</strong>
+            <div class="sub" style="margin:2px 0;">${escapeHtml(f.code || "")} • ${f.source === "upload" ? "Video Mandiri" : escapeHtml(f.youtube_id)}${f.duration ? " • " + escapeHtml(f.duration) : ""} • ${f.published ? "Tampil" : "Diarsipkan"}</div>
+            <div class="sub">${escapeHtml(f.subtitle || "")}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn" data-act="film-edit" data-id="${f.id}">Edit</button>
+            <button type="button" class="btn" data-act="film-toggle" data-id="${f.id}">${f.published ? "Arsipkan" : "Tampilkan"}</button>
+            <button type="button" class="btn" data-act="film-del" data-id="${f.id}">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    function resetFilmForm() {
+      document.getElementById("filmForm").reset();
+      document.getElementById("filmEditId").value = "";
+      document.getElementById("filmPublished").checked = true;
+      document.getElementById("filmSaveBtn").textContent = "Tambah Film";
+      document.getElementById("filmCancelBtn").style.display = "none";
+      document.getElementById("filmR2Key").value = "";
+      document.getElementById("filmPosterKey").value = "";
+      document.getElementById("filmFileInput").value = "";
+      document.getElementById("filmUpStatus").textContent = "";
+      document.getElementById("filmUpProgress").style.display = "none";
+      document.getElementById("filmUpProgress").value = 0;
+      document.getElementById("filmPosterPreview").style.display = "none";
+      pendingFilmFile = null;
+      pendingPosterBlob = null;
+      setFilmSource("youtube");
+    }
+    document.getElementById("filmForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("filmEditId").value;
+      const status = document.getElementById("filmUpStatus");
+      const progress = document.getElementById("filmUpProgress");
+      const saveBtn = document.getElementById("filmSaveBtn");
+      saveBtn.disabled = true;
+      try {
+        const body = {
+          title: document.getElementById("filmTitle").value.trim(),
+          subtitle: document.getElementById("filmSubtitle").value.trim(),
+          description: document.getElementById("filmDesc").value.trim(),
+          duration: document.getElementById("filmDuration").value.trim(),
+          published: document.getElementById("filmPublished").checked,
+        };
+        if (filmSource === "upload") {
+          let r2Key = document.getElementById("filmR2Key").value || "";
+          let posterKey = document.getElementById("filmPosterKey").value || null;
+          if (pendingFilmFile) {
+            progress.style.display = "block";
+            progress.value = 0;
+            r2Key = await uploadFilmFile(pendingFilmFile, (pct, msg) => {
+              progress.value = pct;
+              status.textContent = msg;
+            });
+            if (pendingPosterBlob) {
+              status.textContent = "Mengunggah poster...";
+              posterKey = await uploadFilmPoster(pendingPosterBlob);
+            }
+            progress.style.display = "none";
+            status.textContent = "Video terunggah. Menyimpan film...";
+          }
+          if (!r2Key) { toast("Pilih file video dulu."); return; }
+          body.source = "upload";
+          body.r2_key = r2Key;
+          if (posterKey) body.poster_key = posterKey;
+        } else {
+          body.youtube = document.getElementById("filmYoutube").value.trim();
+        }
+        if (editId) {
+          await api(`/api/admin/films/${editId}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          toast("Film diperbarui.");
+        } else {
+          await api("/api/admin/films", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          toast("Film ditambahkan.");
+        }
+        resetFilmForm();
+        await loadFilms();
+      } catch (err) { toast(err.message); }
+      finally { saveBtn.disabled = false; }
+    });
+    document.getElementById("filmCancelBtn").addEventListener("click", resetFilmForm);
+    document.getElementById("filmList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.act;
+      if (act === "film-edit") {
+        const f = filmsState.find((x) => x.id === id);
+        if (!f) return;
+        document.getElementById("filmTitle").value = f.title || "";
+        document.getElementById("filmSubtitle").value = f.subtitle || "";
+        document.getElementById("filmDesc").value = f.description || "";
+        document.getElementById("filmYoutube").value = f.youtube_id || "";
+        document.getElementById("filmDuration").value = f.duration || "";
+        document.getElementById("filmPublished").checked = !!f.published;
+        document.getElementById("filmR2Key").value = f.r2_key || "";
+        document.getElementById("filmPosterKey").value = f.poster_key || "";
+        setFilmSource(f.source === "upload" ? "upload" : "youtube");
+        document.getElementById("filmEditId").value = f.id;
+        document.getElementById("filmSaveBtn").textContent = "Simpan Perubahan";
+        document.getElementById("filmCancelBtn").style.display = "block";
+        document.getElementById("filmTitle").focus();
+      } else if (act === "film-toggle") {
+        const f = filmsState.find((x) => x.id === id);
+        if (!f) return;
+        try {
+          await api(`/api/admin/films/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ published: !f.published }) });
+          toast(f.published ? "Film diarsipkan." : "Film ditampilkan.");
+          await loadFilms();
+        } catch (err) { toast(err.message); }
+      } else if (act === "film-del") {
+        // Konfirmasi dua langkah di dalam halaman (tanpa dialog native confirm())
+        if (btn.dataset.armed !== "1") {
+          btn.dataset.armed = "1";
+          btn.textContent = "Yakin hapus? Klik lagi";
+          setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ""; btn.textContent = "Hapus"; } }, 8000);
+          return;
+        }
+        try {
+          await api(`/api/admin/films/${id}`, { method: "DELETE" });
+          toast("Film dihapus dari galeri.");
+          await loadFilms();
+        } catch (err) { toast(err.message); }
+      }
+    });
+    function renderAudioList(tracks) {
+      document.getElementById("audioCount").textContent = tracks.length;
+      const wrap = document.getElementById("audioList");
+      if (!tracks.length) {
+        wrap.innerHTML = `<p class="sub">Belum ada trek. Upload trek pertama lewat formulir di kiri.</p>`;
+        return;
+      }
+      wrap.innerHTML = tracks.map((tr) => `
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+          <b>${escapeHtml(tr.title)}</b>${Number(tr.is_active) === 1 ? ` <span class="wing-tag" style="margin-left:6px;">AKTIF</span>` : ""}
+          <div style="font-size:12px;color:var(--muted);margin:3px 0 8px;">${escapeHtml(tr.artist || "—")} &bull; ${escapeHtml(tr.license_note || "—")}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" data-act="audio-preview" data-id="${tr.id}" data-url="${escapeHtml(tr.url)}">&#9654; Preview</button>
+            ${Number(tr.is_active) === 1 ? "" : `<button class="btn btn-sm" data-act="audio-activate" data-id="${tr.id}">Aktifkan</button>`}
+            <button class="btn btn-sm" data-act="audio-delete" data-id="${tr.id}">Hapus</button>
+          </div>
+        </div>`).join("");
+    }
+    window.previewAudio = (id, url) => {
+      const pl = document.getElementById("audioPreview");
+      pl.src = url; pl.style.display = "block";
+      pl.play().catch(() => {});
+    };
+    window.activateAudio = async (id) => {
+      try { await api(`/api/admin/audio/${id}/activate`, { method: "PUT" }); toast("Backsound aktif diperbarui."); await loadAudio(); }
+      catch (e) { toast(e.message); }
+    };
+    window.deleteAudio = async (id) => {
+      if (!confirm("Hapus trek audio ini beserta filenya dari server?")) return;
+      try { await api(`/api/admin/audio/${id}`, { method: "DELETE" }); toast("Trek audio dihapus."); await loadAudio(); }
+      catch (e) { toast(e.message); }
+    };
+    document.getElementById("audioForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("audioFile").files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("title", document.getElementById("audioTitle").value);
+      fd.append("artist", document.getElementById("audioArtist").value);
+      fd.append("license_note", document.getElementById("audioLicense").value);
+      try {
+        await api("/api/admin/audio", { method: "POST", body: fd });
+        toast("Backsound terupload.");
+        e.target.reset();
+        await loadAudio();
+      } catch (err) { toast(err.message); }
+    });
+    document.getElementById("audioDeactivateBtn").addEventListener("click", async () => {
+      try { await api("/api/admin/audio/deactivate", { method: "POST" }); toast("Semua backsound dinonaktifkan."); await loadAudio(); }
+      catch (e) { toast(e.message); }
+    });
+
+    // ---------- Profil & Landing: efek instan (canvas) + framing zoom/geser ----------
+    let profileData = null;
+    let profilePendingFile = null;
+    let sourceImage = null; // HTMLImageElement sumber untuk olah efek (efektif: hasil AI bila aktif)
+    let originalImage = null; // foto asli (sumber untuk AI — jangan pakai hasil AI sebagai sumber)
+    let currentEffect = "original";
+    let frameState = { scale: 1, dx: 0, dy: 0 };
+    let aiSelectedStyle = "caricature";
+    let sourceSeq = 0; // naik tiap sourceImage diganti — kunci cache preview efek
+    let previewCache = { effect: null, srcSeq: -1, url: "" };
+
+    const stageInner = document.getElementById("profileStageInner");
+    const previewImg = document.getElementById("profilePreviewImg");
+    const monogramEl = document.getElementById("profileMonogram");
+    const zoomInput = document.getElementById("profileZoom");
+    const zoomLabel = document.getElementById("zoomLabel");
+
+    function loadImageFromBlob(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("gagal memuat gambar"));
+        img.src = url;
+      });
+    }
+
+    // Batas geser agar foto tidak keluar dari frame (cover-fit + zoom)
+    function coverSlack() {
+      const fw = stageInner.clientWidth || 220;
+      const fh = stageInner.clientHeight || 293;
+      if (!sourceImage || !sourceImage.naturalWidth) {
+        const s = (frameState.scale - 1) / 2;
+        return { x: s, y: s };
+      }
+      const fit = Math.max(fw / sourceImage.naturalWidth, fh / sourceImage.naturalHeight);
+      const rw = sourceImage.naturalWidth * fit, rh = sourceImage.naturalHeight * fit;
+      return {
+        x: Math.max(0, (rw * frameState.scale - fw) / 2 / fw),
+        y: Math.max(0, (rh * frameState.scale - fh) / 2 / fh),
+      };
+    }
+    function clampFrame() {
+      const s = coverSlack();
+      frameState.dx = Math.min(s.x, Math.max(-s.x, frameState.dx));
+      frameState.dy = Math.min(s.y, Math.max(-s.y, frameState.dy));
+    }
+    function applyFrameTransform() {
+      clampFrame();
+      previewImg.style.transform = `translate(${(frameState.dx * 100).toFixed(2)}%, ${(frameState.dy * 100).toFixed(2)}%) scale(${frameState.scale})`;
+      zoomInput.value = String(frameState.scale);
+      zoomLabel.textContent = `${Math.round(frameState.scale * 100)}%`;
+    }
+
+    // --- Efek instan (canvas 2D, tanpa server/AI luar) ---
+    function processImage(effect) {
+      if (!sourceImage) return null;
+      const MAX_EDGE = 900; // preview admin saja — file asli tidak pernah diolah
+      const natW = sourceImage.naturalWidth, natH = sourceImage.naturalHeight;
+      const k = Math.min(1, MAX_EDGE / Math.max(natW, natH));
+      const w = Math.max(1, Math.round(natW * k)), h = Math.max(1, Math.round(natH * k));
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(sourceImage, 0, 0, w, h);
+      if (effect === "original") return cv;
+      if (effect === "mosaic") {
+        const small = document.createElement("canvas");
+        const sw = Math.max(8, Math.round(w / 22)), sh = Math.max(8, Math.round(h / 22));
+        small.width = sw; small.height = sh;
+        small.getContext("2d").drawImage(cv, 0, 0, sw, sh);
+        cx.imageSmoothingEnabled = false;
+        cx.clearRect(0, 0, w, h);
+        cx.drawImage(small, 0, 0, w, h);
+        cx.imageSmoothingEnabled = true;
+        return cv;
+      }
+      const imgData = cx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const gray = new Float32Array(w * h);
+      for (let i = 0; i < d.length; i += 4) gray[i / 4] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      if (effect === "halftone") {
+        cx.fillStyle = "#fbfaf7";
+        cx.fillRect(0, 0, w, h);
+        cx.fillStyle = "#17150f";
+        const step = 7;
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            const g = gray[y * w + x] / 255;
+            const r = (1 - g) * step * 0.72;
+            if (r > 0.4) { cx.beginPath(); cx.arc(x + step / 2, y + step / 2, r, 0, Math.PI * 2); cx.fill(); }
+          }
+        }
+        return cv;
+      }
+      if (effect === "duotone") {
+        for (let i = 0; i < d.length; i += 4) {
+          const g = gray[i / 4] / 255;
+          d[i] = 20 + 220 * g;
+          d[i + 1] = 18 + 212 * g;
+          d[i + 2] = 15 + 195 * g;
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      if (effect === "grain") {
+        const noise = document.createElement("canvas");
+        noise.width = 128; noise.height = 128;
+        const nx = noise.getContext("2d");
+        const nd = nx.createImageData(128, 128);
+        for (let i = 0; i < nd.data.length; i += 4) {
+          const v = Math.floor(Math.random() * 255);
+          nd.data[i] = nd.data[i + 1] = nd.data[i + 2] = v;
+          nd.data[i + 3] = 255;
+        }
+        nx.putImageData(nd, 0, 0);
+        cx.globalAlpha = 0.16;
+        cx.globalCompositeOperation = "overlay";
+        cx.fillStyle = cx.createPattern(noise, "repeat");
+        cx.fillRect(0, 0, w, h);
+        cx.globalAlpha = 1;
+        cx.globalCompositeOperation = "source-over";
+        return cv;
+      }
+      if (effect === "glitch") {
+        const orig = new Uint8ClampedArray(d);
+        const shift = Math.max(2, Math.round(w * 0.012));
+        for (let y = 0; y < h; y++) {
+          const slice = Math.random() < 0.06 ? ((Math.random() * 24 - 12) | 0) : 0;
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const xr = Math.min(w - 1, Math.max(0, x + shift + slice));
+            const xb = Math.min(w - 1, Math.max(0, x - shift + slice));
+            d[i] = orig[(y * w + xr) * 4];
+            d[i + 2] = orig[(y * w + xb) * 4 + 2];
+          }
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      if (effect === "sketch") {
+        for (let i = 0; i < d.length; i += 4) { const g = gray[i / 4]; d[i] = d[i + 1] = d[i + 2] = g; }
+        cx.putImageData(imgData, 0, 0);
+        const inv = document.createElement("canvas");
+        inv.width = w; inv.height = h;
+        const ix = inv.getContext("2d");
+        ix.drawImage(cv, 0, 0);
+        ix.globalCompositeOperation = "difference";
+        ix.fillStyle = "#fff";
+        ix.fillRect(0, 0, w, h);
+        ix.globalCompositeOperation = "source-over";
+        const blur = document.createElement("canvas");
+        blur.width = w; blur.height = h;
+        const bx = blur.getContext("2d");
+        try { bx.filter = "blur(2px)"; } catch (_) {}
+        bx.drawImage(inv, 0, 0);
+        cx.globalCompositeOperation = "color-dodge";
+        cx.drawImage(blur, 0, 0);
+        cx.globalCompositeOperation = "source-over";
+        return cv;
+      }
+      if (effect === "wpap") {
+        // Bidang segitiga geometris + warna datar berani (gaya WPAP)
+        const cell = 26;
+        const small = document.createElement("canvas");
+        const sw = Math.max(2, Math.ceil(w / cell)), sh = Math.max(2, Math.ceil(h / cell));
+        small.width = sw; small.height = sh;
+        const sx = small.getContext("2d");
+        sx.drawImage(cv, 0, 0, sw, sh);
+        const sp = sx.getImageData(0, 0, sw, sh).data;
+        const q = (v) => Math.min(255, Math.round(v / 64) * 64);
+        cx.clearRect(0, 0, w, h);
+        for (let gy = 0; gy < sh; gy++) {
+          for (let gx = 0; gx < sw; gx++) {
+            const i = (gy * sw + gx) * 4;
+            const j = (Math.min(sh - 1, gy + 1) * sw + Math.min(sw - 1, gx + 1)) * 4;
+            const x0 = gx * cell, y0 = gy * cell;
+            const x1 = Math.min(w, x0 + cell), y1 = Math.min(h, y0 + cell);
+            cx.fillStyle = `rgb(${q(sp[i])},${q(sp[i + 1])},${q(sp[i + 2])})`;
+            cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y0); cx.lineTo(x0, y1); cx.closePath(); cx.fill();
+            cx.fillStyle = `rgb(${q(sp[j])},${q(sp[j + 1])},${q(sp[j + 2])})`;
+            cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1, y0); cx.lineTo(x0, y1); cx.closePath(); cx.fill();
+          }
+        }
+        cx.strokeStyle = "rgba(0,0,0,0.08)";
+        cx.lineWidth = 1;
+        for (let gy = 0; gy <= sh; gy++) { cx.beginPath(); cx.moveTo(0, gy * cell); cx.lineTo(w, gy * cell); cx.stroke(); }
+        for (let gx = 0; gx <= sw; gx++) { cx.beginPath(); cx.moveTo(gx * cell, 0); cx.lineTo(gx * cell, h); cx.stroke(); }
+        return cv;
+      }
+      if (effect === "cartoon") {
+        // Warna diratakan + garis tepi gelap (gaya komik)
+        const lv = (v) => Math.min(255, Math.floor(v / 64) * 64 + 32);
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = lv(d[i]); d[i + 1] = lv(d[i + 1]); d[i + 2] = lv(d[i + 2]);
+        }
+        cx.putImageData(imgData, 0, 0);
+        const edge = new Float32Array(w * h);
+        const gxK = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+        const gyK = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            let sx = 0, sy = 0;
+            for (let ky = -1; ky <= 1; ky++) {
+              for (let kx = -1; kx <= 1; kx++) {
+                const g = gray[(y + ky) * w + (x + kx)];
+                sx += g * gxK[(ky + 1) * 3 + (kx + 1)];
+                sy += g * gyK[(ky + 1) * 3 + (kx + 1)];
+              }
+            }
+            edge[y * w + x] = Math.sqrt(sx * sx + sy * sy);
+          }
+        }
+        const eImg = cx.getImageData(0, 0, w, h);
+        const ed = eImg.data;
+        for (let i = 0; i < w * h; i++) {
+          if (edge[i] > 90) { const p = i * 4; ed[p] = 20; ed[p + 1] = 18; ed[p + 2] = 15; }
+        }
+        cx.putImageData(eImg, 0, 0);
+        return cv;
+      }
+      if (effect === "popart") {
+        // 4 tingkat kecerahan -> warna ngejreng (ala Warhol)
+        const tones = [[15, 15, 15], [230, 0, 126], [255, 221, 0], [0, 194, 255]];
+        for (let i = 0; i < d.length; i += 4) {
+          const g = gray[i / 4];
+          const c = g < 64 ? tones[0] : g < 128 ? tones[1] : g < 192 ? tones[2] : tones[3];
+          d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      if (effect === "sepia") {
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          d[i] = Math.min(255, 0.393 * r + 0.769 * g + 0.189 * b);
+          d[i + 1] = Math.min(255, 0.349 * r + 0.686 * g + 0.168 * b);
+          d[i + 2] = Math.min(255, 0.272 * r + 0.534 * g + 0.131 * b);
+        }
+        cx.putImageData(imgData, 0, 0);
+        const vg = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, "rgba(30,18,8,0.38)");
+        cx.fillStyle = vg;
+        cx.fillRect(0, 0, w, h);
+        return cv;
+      }
+      if (effect === "bw") {
+        // Hitam-putih 3 tingkat, kontras tinggi (fotokopi/sablon)
+        for (let i = 0; i < d.length; i += 4) {
+          const g = gray[i / 4];
+          const v = g < 90 ? 0 : g < 170 ? 128 : 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      if (effect === "thermal") {
+        // Luminansi -> palet panas (kamera inframerah)
+        const stops = [[0, 8, 8, 40], [0.25, 90, 20, 90], [0.45, 190, 30, 80], [0.65, 240, 90, 20], [0.85, 250, 200, 40], [1, 255, 255, 220]];
+        const heat = (tt) => {
+          for (let s = 0; s < stops.length - 1; s++) {
+            const a = stops[s], b = stops[s + 1];
+            if (tt <= b[0]) {
+              const f = (tt - a[0]) / (b[0] - a[0] || 1);
+              return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+            }
+          }
+          return stops[stops.length - 1].slice(1);
+        };
+        for (let i = 0; i < d.length; i += 4) {
+          const c = heat(gray[i / 4] / 255);
+          d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      if (effect === "silhouette") {
+        // Gelap -> hitam pekat, terang -> krem (bayangan)
+        for (let i = 0; i < d.length; i += 4) {
+          const dark = gray[i / 4] < 150;
+          d[i] = dark ? 12 : 245; d[i + 1] = dark ? 12 : 239; d[i + 2] = dark ? 12 : 226;
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      if (effect === "neon") {
+        // Hanya garis tepi menyala cyan di latar gelap
+        const edge = new Float32Array(w * h);
+        const gxK = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+        const gyK = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            let sx = 0, sy = 0;
+            for (let ky = -1; ky <= 1; ky++) {
+              for (let kx = -1; kx <= 1; kx++) {
+                const g = gray[(y + ky) * w + (x + kx)];
+                sx += g * gxK[(ky + 1) * 3 + (kx + 1)];
+                sy += g * gyK[(ky + 1) * 3 + (kx + 1)];
+              }
+            }
+            edge[y * w + x] = Math.sqrt(sx * sx + sy * sy);
+          }
+        }
+        for (let i = 0; i < w * h; i++) {
+          const p = i * 4;
+          const s = Math.min(1, edge[i] / 160);
+          d[p] = 0; d[p + 1] = 5 + 235 * s; d[p + 2] = 8 + 247 * s;
+        }
+        cx.putImageData(imgData, 0, 0);
+        return cv;
+      }
+      return cv;
+    }
+
+    function setEffectButton(effect) {
+      document.querySelectorAll("#fxRow .fx-btn").forEach((b) => b.classList.toggle("on", b.dataset.effect === effect));
+    }
+
+    function updatePreview() {
+      previewImg.style.objectPosition = document.getElementById("profilePosition").value || "center";
+      if (!sourceImage) {
+        previewImg.style.display = "none";
+        monogramEl.style.display = "grid";
+        return;
+      }
+      monogramEl.style.display = "none";
+      previewImg.style.display = "block";
+      if (currentEffect === "original") {
+        previewImg.src = sourceImage.src;
+      } else if (previewCache.effect === currentEffect && previewCache.srcSeq === sourceSeq) {
+        previewImg.src = previewCache.url;
+      } else {
+        const cv = processImage(currentEffect);
+        if (cv) {
+          previewCache = { effect: currentEffect, srcSeq: sourceSeq, url: cv.toDataURL("image/jpeg", 0.9) };
+          previewImg.src = previewCache.url;
+        }
+      }
+      applyFrameTransform();
+    }
+
+    async function loadProfile() {
+      try {
+        profileData = await api("/api/admin/profile");
+        document.getElementById("pfDisplayName").value = profileData.display_name || "";
+        document.getElementById("pfSubtitle").value = profileData.subtitle || "";
+        document.getElementById("pfBio").value = profileData.bio || "";
+        document.getElementById("pfLocation").value = profileData.location_tag || "";
+        document.getElementById("pfCta").value = profileData.cta_label || "";
+        document.getElementById("profilePosition").value = profileData.portrait_position || "center";
+        frameState = {
+          scale: profileData.portrait_scale || 1,
+          dx: profileData.portrait_dx || 0,
+          dy: profileData.portrait_dy || 0,
+        };
+        const ALL_EFFECTS = ["original", "mosaic", "halftone", "duotone", "grain", "glitch", "sketch", "wpap", "cartoon", "popart", "sepia", "bw", "thermal", "silhouette", "neon"];
+        currentEffect = ALL_EFFECTS.includes(profileData.portrait_effect) ? profileData.portrait_effect : "original";
+        profilePendingFile = null;
+        setEffectButton(currentEffect);
+        originalImage = null;
+        if (profileData.portrait_url) {
+          try {
+            const resp = await fetch(profileData.portrait_url, { credentials: "same-origin" });
+            originalImage = await loadImageFromBlob(await resp.blob());
+          } catch (_) { originalImage = null; }
+        }
+        if (profileData.portrait_ai_url) {
+          try {
+            const resp = await fetch(profileData.portrait_ai_url, { credentials: "same-origin" });
+            sourceImage = await loadImageFromBlob(await resp.blob());
+          } catch (_) { sourceImage = originalImage; }
+        } else {
+          sourceImage = originalImage;
+        }
+        sourceSeq++;
+        aiSelectedStyle = profileData.portrait_ai_style || "caricature";
+        document.querySelectorAll("#aiRow .fx-btn").forEach((b) => b.classList.toggle("on", b.dataset.aiStyle === aiSelectedStyle));
+        const aiLabel = { caricature: "Karikatur", wpap: "WPAP", anime: "Anime", watercolor: "Lukisan Cat Air", popart: "Pop Art" };
+        document.getElementById("aiStatus").textContent = profileData.portrait_ai_style
+          ? `Hasil AI aktif: ${aiLabel[profileData.portrait_ai_style] || profileData.portrait_ai_style}. Sisa jatah AI hari ini: ${profileData.ai_remaining ?? 10} generasi.`
+          : `Sisa jatah AI hari ini: ${profileData.ai_remaining ?? 10} generasi. Hasil AI disimpan terpisah — foto asli tidak diubah.`;
+        document.getElementById("profilePhotoStatus").textContent = profileData.portrait_url
+          ? "Foto profil aktif."
+          : "Belum ada foto profil — landing menampilkan monogram OL.";
+        updatePreview();
+      } catch (err) { toast(err.message); }
+    }
+
+    // Foto > 5 MB dikompres otomatis (turunkan sisi + kualitas JPEG) sampai di bawah batas
+    async function autoConvertIfNeeded(file) {
+      const LIMIT = 5 * 1024 * 1024;
+      if (file.size <= LIMIT) return { file, converted: false };
+      const img = await loadImageFromBlob(file);
+      const attempts = [
+        { edge: 2000, q: 0.85 }, { edge: 1600, q: 0.85 }, { edge: 1600, q: 0.75 },
+        { edge: 1200, q: 0.75 }, { edge: 1200, q: 0.65 }, { edge: 900, q: 0.65 },
+      ];
+      for (const a of attempts) {
+        const blob = await new Promise((resolve) => {
+          const k = Math.min(1, a.edge / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * k));
+          const h = Math.max(1, Math.round(img.naturalHeight * k));
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          const cx = cv.getContext("2d");
+          cx.fillStyle = "#fff";
+          cx.fillRect(0, 0, w, h);
+          cx.drawImage(img, 0, 0, w, h);
+          cv.toBlob((b) => resolve(b), "image/jpeg", a.q);
+        });
+        if (blob && blob.size <= LIMIT) {
+          const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+          return { file: new File([blob], name, { type: "image/jpeg" }), converted: true, fromMB: file.size, toMB: blob.size };
+        }
+      }
+      throw new Error("Foto terlalu besar — kompresi otomatis tidak berhasil di bawah 5 MB.");
+    }
+
+    document.getElementById("profileFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      profilePendingFile = null;
+      if (!file) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast("Hanya JPG, PNG, atau WebP."); e.target.value = ""; return; }
+      try {
+        let picked = file;
+        let converted = null;
+        if (file.size > 5 * 1024 * 1024) {
+          document.getElementById("profilePhotoStatus").textContent = "Foto di atas 5 MB — mengompres otomatis...";
+          converted = await autoConvertIfNeeded(file);
+          picked = converted.file;
+        }
+        profilePendingFile = picked;
+        sourceImage = await loadImageFromBlob(picked);
+        sourceSeq++;
+        frameState = { scale: 1, dx: 0, dy: 0 };
+        if (profileData?.portrait_ai_url) {
+          document.getElementById("aiStatus").textContent = "Foto baru dipilih — hasil AI lama akan dihapus saat diunggah.";
+        }
+        const mb = (n) => (n / 1048576).toFixed(1);
+        document.getElementById("profilePhotoStatus").textContent = converted
+          ? `Foto ${mb(converted.fromMB)} MB dikompres otomatis menjadi ${mb(converted.toMB)} MB — pilih efek / atur framing, lalu tekan "Unggah / Ganti Foto Profil".`
+          : "Preview siap — pilih efek / atur framing, lalu tekan \"Unggah / Ganti Foto Profil\".";
+        updatePreview();
+      } catch (err) { toast(err.message || "Gagal membaca file gambar."); e.target.value = ""; }
+    });
+
+    document.getElementById("fxRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".fx-btn");
+      if (!btn) return;
+      currentEffect = btn.dataset.effect;
+      setEffectButton(currentEffect);
+      if (!sourceImage) { toast("Pilih foto dulu untuk melihat efek."); return; }
+      updatePreview();
+    });
+
+    document.getElementById("profilePosition").addEventListener("change", () => updatePreview());
+
+    // Drag untuk geser + scroll untuk zoom di dalam stage preview
+    let dragging = false, dragStart = null;
+    stageInner.addEventListener("pointerdown", (e) => {
+      if (!sourceImage) return;
+      dragging = true;
+      dragStart = { x: e.clientX, y: e.clientY, dx: frameState.dx, dy: frameState.dy };
+      stageInner.setPointerCapture(e.pointerId);
+      stageInner.style.cursor = "grabbing";
+    });
+    stageInner.addEventListener("pointermove", (e) => {
+      if (!dragging || !dragStart) return;
+      const fw = stageInner.clientWidth, fh = stageInner.clientHeight;
+      frameState.dx = dragStart.dx + (e.clientX - dragStart.x) / fw;
+      frameState.dy = dragStart.dy + (e.clientY - dragStart.y) / fh;
+      applyFrameTransform();
+    });
+    const endDrag = () => { dragging = false; dragStart = null; stageInner.style.cursor = "grab"; };
+    stageInner.addEventListener("pointerup", endDrag);
+    stageInner.addEventListener("pointercancel", endDrag);
+    stageInner.addEventListener("wheel", (e) => {
+      if (!sourceImage) return;
+      e.preventDefault();
+      frameState.scale = Math.min(3, Math.max(1, frameState.scale * Math.exp(-e.deltaY * 0.0012)));
+      applyFrameTransform();
+    }, { passive: false });
+
+    zoomInput.addEventListener("input", () => { frameState.scale = Number(zoomInput.value); applyFrameTransform(); });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => { frameState.scale = Math.max(1, frameState.scale - 0.1); applyFrameTransform(); });
+    document.getElementById("zoomInBtn").addEventListener("click", () => { frameState.scale = Math.min(3, frameState.scale + 0.1); applyFrameTransform(); });
+    document.getElementById("frameResetBtn").addEventListener("click", () => { frameState = { scale: 1, dx: 0, dy: 0 }; applyFrameTransform(); });
+
+    document.getElementById("profileUploadBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("profileUploadBtn");
+      btn.disabled = true;
+      btn.textContent = "Mengunggah...";
+      try {
+        // File ASLI diunggah apa adanya — efek & framing hanya metadata, diterapkan saat tampil
+        const fileToUpload = profilePendingFile;
+        if (fileToUpload) {
+          const fd = new FormData();
+          fd.append("file", fileToUpload, fileToUpload.name);
+          await api("/api/admin/profile/photo", { method: "POST", body: fd });
+        } else if (!profileData?.portrait_url) {
+          toast("Pilih file foto dulu.");
+          return;
+        }
+        // Simpan juga posisi fokus, framing & efek terbaru
+        await api("/api/admin/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...profileData, portrait_position: document.getElementById("profilePosition").value, portrait_scale: frameState.scale, portrait_dx: frameState.dx, portrait_dy: frameState.dy, portrait_effect: currentEffect }) });
+        toast(fileToUpload ? "Foto profil diperbarui." : "Pengaturan tersimpan.");
+        document.getElementById("profileFileInput").value = "";
+        profilePendingFile = null;
+        await loadProfile();
+      } catch (err) { toast(err.message); }
+      finally { btn.disabled = false; btn.textContent = "Unggah / Ganti Foto Profil"; }
+    });
+
+    // ---------- Gaya AI (Workers AI img2img) ----------
+    function squareB64(img) {
+      // Letterbox 512x512 (SD1.5 dilatih di 512) -> base64 JPEG
+      const cv = document.createElement("canvas");
+      cv.width = 512; cv.height = 512;
+      const cx = cv.getContext("2d");
+      cx.fillStyle = "#fff";
+      cx.fillRect(0, 0, 512, 512);
+      const k = Math.min(512 / img.naturalWidth, 512 / img.naturalHeight);
+      const w = img.naturalWidth * k, h = img.naturalHeight * k;
+      cx.drawImage(img, (512 - w) / 2, (512 - h) / 2, w, h);
+      return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
+    }
+
+    document.getElementById("aiRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".fx-btn");
+      if (!btn) return;
+      aiSelectedStyle = btn.dataset.aiStyle;
+      document.querySelectorAll("#aiRow .fx-btn").forEach((b) => b.classList.toggle("on", b === btn));
+    });
+
+    document.getElementById("aiGenerateBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("aiGenerateBtn");
+      if (!profileData?.portrait_url) { toast("Unggah foto profil dulu sebelum memakai AI."); return; }
+      if (profilePendingFile) { toast("Unggah foto baru dulu, lalu buat hasil AI."); return; }
+      if (!originalImage) { toast("Foto asli belum termuat."); return; }
+      btn.disabled = true;
+      btn.textContent = "AI sedang menggambar...";
+      document.getElementById("aiStatus").textContent = "AI sedang menggambar, tunggu beberapa detik...";
+      try {
+        const b64 = squareB64(originalImage);
+        const res = await api("/api/admin/profile/ai-generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ style: aiSelectedStyle, image_b64: b64 }),
+        });
+        toast("Hasil AI siap.");
+        await loadProfile();
+        document.getElementById("aiStatus").textContent = `Hasil AI aktif: ${res.ai_style}. Sisa jatah hari ini: ${res.ai_remaining} generasi.`;
+      } catch (err) {
+        toast(err.message);
+        document.getElementById("aiStatus").textContent = "Gagal membuat hasil AI.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Buat dengan AI";
+      }
+    });
+
+    document.getElementById("aiClearBtn").addEventListener("click", async () => {
+      try {
+        await api("/api/admin/profile/ai-clear", { method: "POST" });
+        toast("Kembali ke foto asli.");
+        await loadProfile();
+      } catch (err) { toast(err.message); }
+    });
+
+    // Hapus foto profil: konfirmasi dua langkah di dalam halaman (tanpa dialog native confirm())
+    let profileDeleteArmed = false;
+    let profileDeleteTimer = null;
+    document.getElementById("profileDeletePhotoBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("profileDeletePhotoBtn");
+      if (!profileDeleteArmed) {
+        profileDeleteArmed = true;
+        btn.textContent = "Yakin hapus? Klik lagi untuk konfirmasi";
+        btn.dataset.armed = "1";
+        clearTimeout(profileDeleteTimer);
+        profileDeleteTimer = setTimeout(() => {
+          profileDeleteArmed = false;
+          btn.textContent = "Hapus Foto Profil";
+          delete btn.dataset.armed;
+        }, 8000);
+        return;
+      }
+      clearTimeout(profileDeleteTimer);
+      profileDeleteArmed = false;
+      btn.textContent = "Hapus Foto Profil";
+      delete btn.dataset.armed;
+      try {
+        await api("/api/admin/profile/photo", { method: "DELETE" });
+        toast("Foto profil dihapus.");
+        document.getElementById("profileFileInput").value = "";
+        profilePendingFile = null;
+        await loadProfile();
+      } catch (err) { toast(err.message); }
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        profileData = await api("/api/admin/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            display_name: document.getElementById("pfDisplayName").value,
+            subtitle: document.getElementById("pfSubtitle").value,
+            bio: document.getElementById("pfBio").value,
+            location_tag: document.getElementById("pfLocation").value,
+            cta_label: document.getElementById("pfCta").value,
+            portrait_position: document.getElementById("profilePosition").value,
+            portrait_scale: frameState.scale,
+            portrait_dx: frameState.dx,
+            portrait_dy: frameState.dy,
+            portrait_effect: currentEffect,
+          }),
+        });
+        toast("Profil tersimpan.");
+        updatePreview();
+      } catch (err) { toast(err.message); }
+    });
+
+    async function loadData() {
+      state = await api("/api/admin/data");
+      renderSelects();
+      renderSinglePhotos();
+      renderStoriesPanel();
+      renderAllSeries();
+    }
+
+    function renderSelects() {
+      const singles = state.series.filter((s) => (s.kind || "single") !== "story");
+      const stories = state.series.filter((s) => s.kind === "story");
+
+      const allOpts = `
+        <optgroup label="← SISI KIRI (SINGLE PHOTOS)">
+          ${singles.map((s) => `<option value="${s.id}">${escapeHtml(s.code)} — ${escapeHtml(s.title)}</option>`).join("")}
+        </optgroup>
+        <optgroup label="SISI KANAN (PHOTO STORIES) →">
+          ${stories.map((s) => `<option value="${s.id}">${escapeHtml(s.code)} — ${escapeHtml(s.title)}</option>`).join("")}
+        </optgroup>`;
+      document.getElementById("fSeries").innerHTML = allOpts;
+      document.getElementById("bulkSeries").innerHTML = allOpts;
+      document.getElementById("storyUploadTarget").innerHTML = stories.map((s) => `<option value="${s.id}">${escapeHtml(s.code)} — ${escapeHtml(s.title)}</option>`).join("");
+
+      const curFilter = document.getElementById("filterSingleSeries").value;
+      document.getElementById("filterSingleSeries").innerHTML =
+        `<option value="">Semua Kategori Single</option>` +
+        singles.map((s) => `<option value="${s.id}">${escapeHtml(s.code)} — ${escapeHtml(s.title)}</option>`).join("");
+      document.getElementById("filterSingleSeries").value = curFilter;
+    }
+
+    function renderSinglePhotos() {
+      const singleIds = new Set(state.series.filter((s) => (s.kind || "single") !== "story").map((s) => s.id));
+      const filterId = document.getElementById("filterSingleSeries").value;
+      const list = state.photos.filter((p) => singleIds.has(p.series_id) && (!filterId || String(p.series_id) === filterId));
+      document.getElementById("singleCount").textContent = list.length;
+
+      const sMap = new Map(state.series.map((s) => [s.id, s]));
+      const grid = document.getElementById("singleGrid");
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;">Belum ada Single Photo di sisi kiri. Mulai unggah di form sebelah kiri.</p>`;
+        return;
+      }
+      grid.innerHTML = list.map((p) => {
+        const ser = sMap.get(p.series_id);
+        return `
+          <div class="p-card">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+            <div class="p-body">
+              <b>${escapeHtml(p.title)}</b>
+              <small>${ser ? `${escapeHtml(ser.code)} ${escapeHtml(ser.title)}` : "—"} • #${Number(p.sort_order) || 0} ${p.published ? "" : "• DRAFT"}</small>
+              <small>${escapeHtml(p.location || "Indonesia")} (${escapeHtml(p.year || "")})</small>
+              <div class="p-actions">
+                <button class="btn btn-sm" style="flex:1;" data-act="edit-photo" data-id="${Number(p.id)}">Edit</button>
+                <button class="btn btn-sm btn-danger" data-act="del-photo" data-id="${Number(p.id)}">Hapus</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+    document.getElementById("filterSingleSeries").addEventListener("change", renderSinglePhotos);
+
+    function renderStoriesPanel() {
+      const stories = state.series.filter((s) => s.kind === "story");
+      document.getElementById("storyCount").textContent = stories.length;
+      const wrap = document.getElementById("storiesListWrap");
+      if (!stories.length) {
+        wrap.innerHTML = `<p style="color:var(--muted);">Belum ada Photo Story. Buat baru di form sebelah kiri.</p>`;
+        return;
+      }
+      wrap.innerHTML = stories.map((s) => {
+        const frames = state.photos.filter((p) => p.series_id === s.id);
+        return `
+          <div class="story-block">
+            <div class="story-block-head">
+              <div>
+                <span class="wing-tag story">${escapeHtml(s.code)} • ${frames.length} FRAMES</span>
+                <h3 style="margin:2px 0 4px;font-size:16px;">${escapeHtml(s.title)}</h3>
+                <div style="font-size:12px;color:var(--muted);">${escapeHtml(s.subtitle || "")} • ${escapeHtml(s.location || "Indonesia")} (${escapeHtml(s.year || "2026")})</div>
+                <p style="font-size:12.5px;color:#ccc;margin:8px 0 0;line-height:1.5;">${escapeHtml(s.description || "")}</p>
+              </div>
+              <button class="btn btn-sm btn-danger" data-act="del-series" data-id="${Number(s.id)}" data-title="${escapeHtml(s.title)}">Hapus Story</button>
+            </div>
+            <div class="photo-grid">
+              ${frames.length ? frames.map((fr, idx) => `
+                <div class="p-card">
+                  <img src="${escapeHtml(fr.url)}" alt="${escapeHtml(fr.title)}" loading="lazy" />
+                  <div class="p-body">
+                    <b>Frame #${idx + 1}: ${escapeHtml(fr.title)}</b>
+                    <small>${escapeHtml((fr.story || "Belum ada caption frame").slice(0, 56))}</small>
+                    <div class="p-actions">
+                      <button class="btn btn-sm" style="flex:1;" data-act="edit-photo" data-id="${Number(fr.id)}">Edit Caption</button>
+                      <button class="btn btn-sm btn-danger" data-act="del-photo" data-id="${Number(fr.id)}">Hapus</button>
+                    </div>
+                  </div>
+                </div>`).join("") : `<p style="color:var(--muted);font-size:12px;margin:0;">Belum ada frame. Upload rangkaian fotonya dari kotak "Tambah Frame ke Photo Story" di sebelah kiri.</p>`}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAllSeries() {
+      const el = document.getElementById("allSeriesList");
+      el.innerHTML = state.series.map((s) => {
+        const count = state.photos.filter((p) => p.series_id === s.id).length;
+        const isStory = s.kind === "story";
+        return `
+          <div class="series-item">
+            <div>
+              <span class="wing-tag ${isStory ? "story" : ""}" style="margin-bottom:4px;">${isStory ? "SISI KANAN • PHOTO STORY" : "SISI KIRI • SINGLE"}</span>
+              <div><strong>${escapeHtml(s.code)} — ${escapeHtml(s.title)}</strong></div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(s.subtitle || "")} • ${count} foto • Urutan #${Number(s.sort_order) || 0}</div>
+            </div>
+            <button class="btn btn-sm btn-danger" data-act="del-series" data-id="${Number(s.id)}" data-title="${escapeHtml(s.title)}">Hapus</button>
+          </div>`;
+      }).join("");
+    }
+
+    // ---------- Single File Drop + EXIF + WebP ----------
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", (e) => { e.preventDefault(); dropzone.classList.remove("drag"); if (e.dataTransfer.files[0]) handleSingleFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener("change", () => { if (fileInput.files[0]) handleSingleFile(fileInput.files[0]); });
+
+    async function handleSingleFile(file) {
+      const infoEl = document.getElementById("compressInfo");
+      infoEl.innerHTML = `<span class="meta-pill">Mengompres WebP &amp; membaca EXIF...</span>`;
+      const [exif, comp] = await Promise.all([readBasicExif(file), compressToWebP(file)]);
+      preparedBlob = comp.blob; preparedDims = { width: comp.width, height: comp.height };
+      const prev = document.getElementById("previewImg");
+      prev.src = URL.createObjectURL(comp.blob); prev.style.display = "block";
+      infoEl.innerHTML = `<span class="meta-pill">WebP siap: ${comp.width}×${comp.height}px • ${Math.round(comp.blob.size / 1024)} KB (dari ${Math.round(file.size / 1024)} KB)</span>`;
+      if (!document.getElementById("fTitle").value) document.getElementById("fTitle").value = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+      if (exif.camera) document.getElementById("fCamera").value = exif.camera;
+      if (exif.lens) document.getElementById("fLens").value = exif.lens;
+      if (exif.aperture) document.getElementById("fAperture").value = exif.aperture;
+      if (exif.shutter) document.getElementById("fShutter").value = exif.shutter;
+      if (exif.iso) document.getElementById("fIso").value = exif.iso;
+      if (exif.year) document.getElementById("fYear").value = exif.year;
+    }
+
+    document.getElementById("photoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const btn = document.getElementById("savePhotoBtn");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        if (editId) {
+          await api(`/api/admin/photos/${editId}`, {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              series_id: Number(document.getElementById("fSeries").value),
+              title: document.getElementById("fTitle").value,
+              location: document.getElementById("fLocation").value,
+              year: document.getElementById("fYear").value,
+              story: document.getElementById("fStory").value,
+              camera: document.getElementById("fCamera").value,
+              lens: document.getElementById("fLens").value,
+              aperture: document.getElementById("fAperture").value,
+              shutter: document.getElementById("fShutter").value,
+              iso: document.getElementById("fIso").value,
+              sort_order: Number(document.getElementById("fOrder").value || 0),
+              published: document.getElementById("fPublished").value === "1",
+              print_available: true, print_price: "Inquiry",
+            }),
+          });
+          toast("Perubahan disimpan!"); resetForm();
+        } else {
+          if (!preparedBlob) { toast("Pilih file foto dulu!"); return; }
+          const fd = new FormData();
+          fd.append("file", preparedBlob, "photo.webp");
+          fd.append("series_id", document.getElementById("fSeries").value);
+          fd.append("title", document.getElementById("fTitle").value);
+          fd.append("location", document.getElementById("fLocation").value);
+          fd.append("year", document.getElementById("fYear").value);
+          fd.append("story", document.getElementById("fStory").value);
+          fd.append("camera", document.getElementById("fCamera").value);
+          fd.append("lens", document.getElementById("fLens").value);
+          fd.append("aperture", document.getElementById("fAperture").value);
+          fd.append("shutter", document.getElementById("fShutter").value);
+          fd.append("iso", document.getElementById("fIso").value);
+          fd.append("width", String(preparedDims.width));
+          fd.append("height", String(preparedDims.height));
+          fd.append("sort_order", document.getElementById("fOrder").value);
+          fd.append("published", document.getElementById("fPublished").value);
+          await api("/api/admin/photos", { method: "POST", body: fd });
+          toast("Foto berhasil diunggah ke Cloudflare!"); resetForm();
+        }
+        await loadData();
+      } catch (err) { toast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = document.getElementById("editId").value ? "Simpan Perubahan" : "Simpan & Upload ke Cloudflare"; }
+    });
+
+    function resetForm() {
+      document.getElementById("photoForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formHeading").textContent = "Unggah Single Photo";
+      document.getElementById("savePhotoBtn").textContent = "Simpan & Upload ke Cloudflare";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      document.getElementById("dropzone").style.display = "block";
+      document.getElementById("previewImg").style.display = "none";
+      document.getElementById("compressInfo").innerHTML = "";
+      preparedBlob = null;
+    }
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+    function switchTab(paneId) {
+      document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x.dataset.pane === paneId));
+      document.querySelectorAll(".pane").forEach((p) => p.style.display = p.id === paneId ? "block" : "none");
+    }
+
+    window.startEdit = (id) => {
+      const p = state.photos.find((x) => x.id === id);
+      if (!p) return;
+      switchTab("singlePane");
+      document.getElementById("editId").value = p.id;
+      document.getElementById("formHeading").textContent = `Edit Karya / Frame #${p.id}`;
+      document.getElementById("savePhotoBtn").textContent = "Simpan Perubahan";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("dropzone").style.display = "none";
+      document.getElementById("fSeries").value = p.series_id;
+      document.getElementById("fTitle").value = p.title || "";
+      document.getElementById("fLocation").value = p.location || "";
+      document.getElementById("fYear").value = p.year || "";
+      document.getElementById("fStory").value = p.story || "";
+      document.getElementById("fCamera").value = p.camera || "";
+      document.getElementById("fLens").value = p.lens || "";
+      document.getElementById("fAperture").value = p.aperture || "";
+      document.getElementById("fShutter").value = p.shutter || "";
+      document.getElementById("fIso").value = p.iso || "";
+      document.getElementById("fOrder").value = p.sort_order ?? 1;
+      document.getElementById("fPublished").value = p.published ? "1" : "0";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deletePhoto = async (id) => {
+      if (!confirm("Hapus foto ini permanen dari R2 & D1?")) return;
+      try { await api(`/api/admin/photos/${id}`, { method: "DELETE" }); toast("Foto dihapus."); await loadData(); }
+      catch (err) { toast("Error: " + err.message); }
+    };
+
+    // Helper for multi-upload (used by both Story Frame Uploader & Bulk Import)
+    async function batchUpload(files, seriesId, defaultLoc, logEl) {
+      logEl.innerHTML = `Memproses ${files.length} foto...<br/>`;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        try {
+          const [exif, comp] = await Promise.all([readBasicExif(file), compressToWebP(file)]);
+          const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || `Frame ${i + 1}`;
+          const fd = new FormData();
+          fd.append("file", comp.blob, "photo.webp");
+          fd.append("series_id", seriesId);
+          fd.append("title", title);
+          fd.append("location", defaultLoc || "Indonesia");
+          fd.append("year", exif.year || String(new Date().getFullYear()));
+          fd.append("camera", exif.camera);
+          fd.append("lens", exif.lens);
+          fd.append("aperture", exif.aperture);
+          fd.append("shutter", exif.shutter);
+          fd.append("iso", exif.iso);
+          fd.append("width", String(comp.width));
+          fd.append("height", String(comp.height));
+          fd.append("published", "1");
+          await api("/api/admin/photos", { method: "POST", body: fd });
+          logEl.innerHTML += `<span style="color:var(--ok);">✓ [${i + 1}/${files.length}] ${escapeHtml(title)} (${Math.round(comp.blob.size / 1024)} KB WebP)</span><br/>`;
+        } catch (err) {
+          logEl.innerHTML += `<span style="color:var(--danger);">✕ [${i + 1}/${files.length}] ${escapeHtml(file.name)}: ${escapeHtml(err.message)}</span><br/>`;
+        }
+      }
+      toast(`Upload ${files.length} foto selesai!`);
+      await loadData();
+    }
+
+    // Right Wing: Create Photo Story
+    document.getElementById("newStoryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/admin/series", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: "story",
+            code: document.getElementById("stCode").value,
+            title: document.getElementById("stTitle").value,
+            subtitle: document.getElementById("stSubtitle").value,
+            location: document.getElementById("stLocation").value,
+            year: document.getElementById("stYear").value,
+            description: document.getElementById("stDesc").value,
+            sort_order: Number(document.getElementById("stOrder").value || 1),
+          }),
+        });
+        document.getElementById("newStoryForm").reset();
+        toast("Photo Story baru ditambahkan ke Sisi Kanan!");
+        await loadData();
+      } catch (err) { toast("Error: " + err.message); }
+    });
+
+    // Right Wing: Upload Story Frames
+    const storyDrop = document.getElementById("storyDrop");
+    const storyFilesInput = document.getElementById("storyFilesInput");
+    storyDrop.addEventListener("click", () => storyFilesInput.click());
+    storyFilesInput.addEventListener("change", async () => {
+      const files = Array.from(storyFilesInput.files || []);
+      const targetId = document.getElementById("storyUploadTarget").value;
+      if (!files.length || !targetId) return;
+      const stObj = state.series.find((s) => String(s.id) === String(targetId));
+      await batchUpload(files, targetId, stObj?.location || "Indonesia", document.getElementById("storyUploadLog"));
+      storyFilesInput.value = "";
+    });
+
+    // Bulk Import Tab
+    const bulkDrop = document.getElementById("bulkDrop");
+    const bulkInput = document.getElementById("bulkInput");
+    bulkDrop.addEventListener("click", () => bulkInput.click());
+    bulkInput.addEventListener("change", async () => {
+      const files = Array.from(bulkInput.files || []);
+      if (!files.length) return;
+      await batchUpload(files, document.getElementById("bulkSeries").value, document.getElementById("bulkLocation").value, document.getElementById("bulkLog"));
+      bulkInput.value = "";
+    });
+
+    // Left Wing: Add Single Category
+    document.getElementById("singleCatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/admin/series", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: "single",
+            code: document.getElementById("scCode").value,
+            title: document.getElementById("scTitle").value,
+            subtitle: document.getElementById("scSubtitle").value,
+            sort_order: Number(document.getElementById("scOrder").value || 1),
+          }),
+        });
+        document.getElementById("singleCatForm").reset();
+        toast("Kategori Single Photo ditambahkan ke Sisi Kiri!");
+        await loadData();
+      } catch (err) { toast("Error: " + err.message); }
+    });
+
+    window.deleteSeries = async (id, name) => {
+      if (!confirm(`Hapus "${name}" beserta semua fotonya di R2 & D1?`)) return;
+      try { await api(`/api/admin/series/${id}`, { method: "DELETE" }); toast("Dihapus."); await loadData(); }
+      catch (err) { toast("Error: " + err.message); }
+    };
+
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.addEventListener("click", () => switchTab(t.dataset.pane));
+    });
+
+    showApp().catch(() => showLogin());
+  </script>
+</body>
+</html>
