@@ -1,0 +1,35 @@
+name = "olieolay"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+routes = [{ pattern = "olieolay.co.uk", custom_domain = true }]
+workers_dev = false
+
+# Static frontend (public/index.html & public/admin.html)
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+# Cloudflare D1 Database (ganti database_id setelah menjalankan: npx wrangler d1 create olieolay-gallery-db)
+[[d1_databases]]
+binding = "DB"
+database_name = "olieolay-gallery-db"
+database_id = "YOUR_D1_DATABASE_ID_HERE"
+
+# Cloudflare R2 Bucket (buat dulu via: npx wrangler r2 bucket create olieolay-gallery-media)
+[[r2_buckets]]
+binding = "GALLERY_BUCKET"
+bucket_name = "olieolay-gallery-media"
+
+# Workers AI (img2img untuk Gaya AI foto profil)
+[ai]
+binding = "AI"
+
+# Variabel publik (JANGAN taruh password admin di sini — gunakan: npx wrangler secret put ADMIN_PASSWORD)
+[vars]
+SITE_TITLE = "OLIEOLAY"
+SITE_SUBTITLE = "Cultural & Editorial Photography"
+WHATSAPP_NUMBER = "6281343952952"
+CONTACT_EMAIL = "hello@olieolay.co.uk"
+THREADS_URL = "https://www.threads.net/@olieolay"
+INSTAGRAM_URL = "https://instagram.com/olieolay"

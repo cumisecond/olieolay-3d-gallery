@@ -1,0 +1,16 @@
+{
+  "name": "olieolay-3d-gallery",
+  "version": "2.0.0",
+  "private": true,
+  "description": "3D Curved Dual-Wing Photography Gallery (Left: Single Works, Right: Photo Stories) & Admin CMS on Cloudflare Workers (D1 + R2)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 execute olieolay-gallery-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute olieolay-gallery-db --remote --file=./schema.sql",
+    "db:migrate:remote": "wrangler d1 execute olieolay-gallery-db --remote --file=./migration_v2.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  }
+}
